@@ -12,6 +12,8 @@ class Cliente
     public function __construct(
         private string $nombre,
         private int    $numero,
+        private string $user,
+        private string $password,
         private int    $maxAlquilerConcurrente = 3,
         private int    $numVehiculosAlquilados = 0,
         private array  $vehiculosAlquilados = []
@@ -33,6 +35,28 @@ class Cliente
     {
         return $this->numVehiculosAlquilados;
     }
+
+    public function getUser(): string
+    {
+        return $this->user;
+    }
+
+    public function setUser(string $user): void
+    {
+        $this->user = $user;
+    }
+
+    public function getPassword(): string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): void
+    {
+        $this->password = $password;
+    }
+
+
 
     public function tieneAlquilado(Vehiculo $v): bool
     {
@@ -91,8 +115,9 @@ class Cliente
 
     public function muestraResumen(): void
     {
-        echo "Nombre del cliente: " . $this->nombre . "<br>" .
-            "Cantidad de vehículos alquilados: " . count($this->vehiculosAlquilados) . "<br>";
+        echo "<p>Nombre del cliente: " . $this->nombre . "</p>" .
+            "<p>Usuario del cliente: " . $this->user . "</p>" .
+            "<p>Cantidad de vehículos alquilados: " . count($this->vehiculosAlquilados) . "</p>";
     }
 
 }

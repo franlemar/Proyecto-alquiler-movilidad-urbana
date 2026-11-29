@@ -31,8 +31,9 @@ if ($_SESSION['rol'] !== 'admin') {
     <ul>
         <?php
         foreach ($_SESSION['clientes'] as $cliente){
-            echo "<li>ID cliente: " . $cliente['id'] .
+            echo "<li>ID: " . $cliente['id'] .
                     " || Nombre: " . $cliente['nombre'] .
+                    " --> usuario: " . $cliente['user'] .
                     " || Num. vehículos alquilados: " . $cliente['numVehiculosAlquilados'] .
                     "</li>";
         }

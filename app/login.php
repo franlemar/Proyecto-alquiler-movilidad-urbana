@@ -20,15 +20,19 @@ if (isset($_POST['enviar'])) {
             if ($_SESSION['rol'] === 'admin') {
                 $_SESSION['clientes'] = [
                     1 => [
-                        'id' => 1,
                         'nombre' => 'Amancio Ortega',
+                        'id' => 1,
+                        'user' => 'aortega',
+                        'password' => 'aortega',
                         'maxAlquilerConcurrente' => 3,
                         'numVehiculosAlquilados' => 0,
                         'vehiculosAlquilados' => [],
                     ],
                     2 => [
-                        'id' => 2,
                         'nombre' => 'Pablo Picasso',
+                        'id' => 2,
+                        'user' => 'ppicasso',
+                        'password' => 'ppicasso',
                         'maxAlquilerConcurrente' => 2,
                         'numVehiculosAlquilados' => 0,
                         'vehiculosAlquilados' => [],

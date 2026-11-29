@@ -121,10 +121,12 @@ class AlquilerMovilidad
     public
     function incluirCliente(
         string $nombre,
+        string $user = '',
+        string $password = '',
         int    $maxAlquilerConcurrente = 3): void
     {
         $this->indiceCliente++;
-        $nuevoCliente = new Cliente($nombre, $this->indiceCliente, $maxAlquilerConcurrente);
+        $nuevoCliente = new Cliente($nombre, $this->indiceCliente, $user, $password, $maxAlquilerConcurrente);
 
         $this->clientes[] = $nuevoCliente;
         echo "<br>Cliente " . $nombre . " añadido correctamente.";
