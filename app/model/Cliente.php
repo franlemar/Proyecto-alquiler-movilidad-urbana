@@ -21,6 +21,11 @@ class Cliente
     {
     }
 
+    public function getNombre(): string
+    {
+        return $this->nombre;
+    }
+
     public function getNumero(): int
     {
         return $this->numero;
@@ -56,7 +61,10 @@ class Cliente
         $this->password = $password;
     }
 
-
+    public function getAlquileres(): array
+    {
+        return $this->vehiculosAlquilados;
+    }
 
     public function tieneAlquilado(Vehiculo $v): bool
     {
