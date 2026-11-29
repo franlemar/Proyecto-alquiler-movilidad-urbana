@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 
 if (!isset($_SESSION['user'])) {
@@ -21,7 +20,7 @@ if ($_SESSION['rol'] !== 'admin') {
     <meta name="viewport"
           content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Main proyecto</title>
+    <title>Main admin</title>
 </head>
 <body>
     <h1>Bienvenido <?= $_SESSION['user'] ?></h1>
@@ -37,6 +36,8 @@ if ($_SESSION['rol'] !== 'admin') {
                     " --> usuario: " . $cliente['user'] .
                     " || Num. vehículos alquilados: " . $cliente['numVehiculosAlquilados'] .
                     "</li>";
+
+            echo "<a href='formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
         }
         ?>
     </ul>

@@ -1,7 +1,5 @@
 <?php
-
 include_once __DIR__ . "/../vendor/autoload.php";
-
 use Dwes\AlquilerMovilidad\Model\Cliente;
 
 session_start();
@@ -49,7 +47,9 @@ $alquileres = $cliente->getAlquileres();
 </head>
 <body>
 <h1>Bienvenido <?= $cliente->getNombre() ?></h1>
-<a href="logout.php">Cerrar sesión</a>
+<p><a href="logout.php">Cerrar sesión</a></p>
+<p><a href="formUpdateCliente.php">Modificar mis datos</a></p>
+
 
 <h2>Mis vehículos alquilados</h2>
 <?php

@@ -82,7 +82,7 @@ $vehiculos = [
     ],
 ];
 
-
+//si no ha entrado por el formulario de login...
 if (!isset($_POST['enviar'])) {
     header("Location: index.php");
     exit;
@@ -91,12 +91,13 @@ if (!isset($_POST['enviar'])) {
 $user = $_POST['user'] ?? '';
 $password = $_POST['password'] ?? '';
 
-
+//si hay algún dato vacío...
 if (empty($user) || empty($password)) {
     header("Location: index.php?error=ERROR: Algun campo esta vacio");
     exit;
 }
 
+//si la cuenta se valida...
 if (validaCuenta($users, $user, $password)) {
     session_start();
     $_SESSION['user'] = $user;
@@ -113,6 +114,7 @@ if (validaCuenta($users, $user, $password)) {
     exit;
 }
 
+//si el cliente es nulo...
 $cliente = buscaCliente($clientes, $user, $password);
 if ($cliente !== null) {
     session_start();
@@ -120,11 +122,13 @@ if ($cliente !== null) {
     $_SESSION['rol'] = 'cliente';
     $_SESSION['cliente'] = $cliente;
     $_SESSION['vehiculos'] = $vehiculos;
+    $_SESSION['clientes'] = $clientes;
 
     header("Location: mainCliente.php");
     exit;
 }
 
+//si no se cumple nada, de vuelta al index con un error
 header("Location: index.php?error=ERROR: Datos incorrectos. Revise los campos");
 exit;
 
