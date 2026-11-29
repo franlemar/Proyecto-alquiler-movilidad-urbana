@@ -25,7 +25,8 @@ if ($_SESSION['rol'] !== 'admin') {
 </head>
 <body>
     <h1>Bienvenido <?= $_SESSION['user'] ?></h1>
-    <a href="logout.php">Cerrar sesión</a>
+    <p><a href="formCreateCliente.php">Añadir un nuevo cliente</a></p>
+    <p><a href="logout.php">Cerrar sesión</a></p>
 
     <h2>Listado de clientes</h2>
     <ul>
