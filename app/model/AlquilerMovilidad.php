@@ -39,26 +39,34 @@ class AlquilerMovilidad
         echo "<br>" . $v->titulo . " añadido correctamente";
     }
 
-    private
-    function buscaCliente(int $numCliente): Cliente|null
-    {
-        foreach ($this->clientes as $cliente) {
-            if ($cliente->getNumero() === $numCliente) {
-                return $cliente;
-            }
-        }
-        return null;
+//    private
+//    function buscaCliente(int $numCliente): Cliente|null
+//    {
+//        foreach ($this->clientes as $cliente) {
+//            if ($cliente->getNumero() === $numCliente) {
+//                return $cliente;
+//            }
+//        }
+//        return null;
+//    }
+
+    private function buscaCliente(int $numCli): ?Cliente{
+        return array_find($this->clientes, fn($c) => $c->getNumero() === $numCli);
     }
 
-    private
-    function buscaVehiculo(int $numVehiculo): Vehiculo|null
-    {
-        foreach ($this->vehiculos as $vehiculo) {
-            if ($vehiculo->getNumero() === $numVehiculo) {
-                return $vehiculo;
-            }
-        }
-        return null;
+//    private
+//    function buscaVehiculo(int $numVehiculo): Vehiculo|null
+//    {
+//        foreach ($this->vehiculos as $vehiculo) {
+//            if ($vehiculo->getNumero() === $numVehiculo) {
+//                return $vehiculo;
+//            }
+//        }
+//        return null;
+//    }
+
+    private function buscaVehiculo(int $numVehiculo): ?Vehiculo{
+        return array_find($this->vehiculos, fn($v) => $v->getNumero() === $numVehiculo);
     }
 
     public
@@ -149,7 +157,7 @@ class AlquilerMovilidad
         //Busco el vehículo
         $vehiculoEncontrado = $this->buscaVehiculo($numVehiculo);
         if ($vehiculoEncontrado === null) {
-            echo "<br>No se puede alquilar: el vehículo con número" . $numVehiculo . "no existe.";
+            echo "<br>No se puede alquilar: el vehículo con número" . $numVehiculo . " no existe.";
             return $this;
         }
 
