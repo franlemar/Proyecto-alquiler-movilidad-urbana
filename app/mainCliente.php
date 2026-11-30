@@ -62,6 +62,7 @@ if (empty($alquileres)) {
         echo "<li>Vehículo: " . $vehiculo['titulo'] .
                 " || Categoría: " . $vehiculo['categoria'] .
                 " || Precio: " . $vehiculo['precio'] . " €</li>";
+        echo "<hr/>";
     }
     echo "</ul>";
 }

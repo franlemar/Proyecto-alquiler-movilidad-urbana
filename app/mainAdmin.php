@@ -51,6 +51,7 @@ if ($_SESSION['rol'] !== 'admin') {
             echo "<li>Vehículo: " . $vehiculo['titulo'] .
                     " || Categoría: " . $vehiculo['categoria'] .
                     " || Precio: " . $vehiculo['precio'] . " €</li>";
+            echo "<hr/>";
         }
         ?>
     </ul>
