@@ -33,11 +33,13 @@ if ($_SESSION['rol'] !== 'admin') {
         foreach ($_SESSION['clientes'] as $cliente){
             echo "<li>ID: " . $cliente['id'] .
                     " || Nombre: " . $cliente['nombre'] .
-                    " --> usuario: " . $cliente['user'] .
+                    " -- usuario: " . $cliente['user'] .
                     " || Num. vehículos alquilados: " . $cliente['numVehiculosAlquilados'] .
                     "</li>";
 
-            echo "<a href='formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
+            echo "--> <a href='formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
+            echo " --> <a class='eliminarCliente' href='removeCliente.php?id=" . $cliente['id'] . "'>Eliminar cliente</a>";
+            echo "<hr/>";
         }
         ?>
     </ul>
@@ -52,5 +54,7 @@ if ($_SESSION['rol'] !== 'admin') {
         }
         ?>
     </ul>
+
+    <script src="scripts/confirmaBorrado.js"></script>
 </body>
 </html>
