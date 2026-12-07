@@ -24,6 +24,11 @@ if ($_SESSION['rol'] !== 'admin') {
 </head>
 <body>
     <h1>Bienvenido <?= $_SESSION['user'] ?></h1>
+
+    <?php if (!empty($_GET['mensaje'])): ?>
+        <p><strong><?= htmlspecialchars($_GET['mensaje']) ?></strong></p>
+    <?php endif; ?>
+
     <p><a href="forms/formCreateCliente.php">Añadir un nuevo cliente</a></p>
     <p><a href="logout.php">Cerrar sesión</a></p>
 
