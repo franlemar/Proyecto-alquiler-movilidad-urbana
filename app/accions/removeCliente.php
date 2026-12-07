@@ -3,12 +3,12 @@
 session_start();
 
 if(!isset($_SESSION['user'])){
-    header("Location: index.php?error=Acceso denegado. Inicia sesion primero");
+    header("Location: ../index.php?error=Acceso denegado. Inicia sesion primero");
     exit;
 }
 
 if ($_SESSION['rol'] !== 'admin') {
-    header("Location: main.php");
+    header("Location: ../main.php");
     exit;
 }
 
@@ -18,5 +18,5 @@ if(isset($_SESSION['clientes'][$id])){
     unset($_SESSION['clientes'][$id]);
 }
 
-header("Location: mainAdmin.php");
+header("Location: ../mainAdmin.php");
 exit;

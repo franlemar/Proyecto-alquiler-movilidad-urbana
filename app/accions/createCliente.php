@@ -3,17 +3,17 @@
 session_start();
 
 if (!isset($_SESSION['user'])) {
-    header("Location: index.php?error=Acceso denegado. Inicia sesion primero");
+    header("Location: ../index.php?error=Acceso denegado. Inicia sesion primero");
     exit;
 }
 
 if ($_SESSION['rol'] !== 'admin') {
-    header("Location: main.php");
+    header("Location: ../main.php");
     exit;
 }
 
 if (!isset($_POST['crearCliente'])) {
-    header("Location: formCreateCliente.php");
+    header("Location: ../forms/formCreateCliente.php");
     exit;
 }
 
@@ -23,23 +23,23 @@ $password = trim($_POST['password'] ?? '');
 $maxAlquileresConcurrentes = (int)($_POST['maxAlquileresConcurrentes'] ?? 3);
 
 if (empty($nombre) || empty($user) || empty($password)) {
-    header("Location: formCreateCliente.php?error=Falta algun campo por rellenar");
+    header("Location: ../forms/formCreateCliente.php?error=Falta algun campo por rellenar");
     exit;
 }
 
 if ($maxAlquileresConcurrentes < 1 || $maxAlquileresConcurrentes > 3) {
-    header("Location: formCreateCliente.php?error=El minimo de alquileres permitido es 1 y el maximo 3");
+    header("Location: ../forms/formCreateCliente.php?error=El minimo de alquileres permitido es 1 y el maximo 3");
     exit;
 }
 
 if ($user === 'admin' || $user === 'usuario') {
-    header("Location: formCreateCliente.php?error=Ese nombre de usuario ya esta en uso");
+    header("Location: ../forms/formCreateCliente.php?error=Ese nombre de usuario ya esta en uso");
     exit;
 }
 
 foreach ($_SESSION['clientes'] as $cliente) {
     if ($cliente['user'] === $user) {
-        header("Location: formCreateCliente.php?error=Ese nombre de usuario ya esta en uso");
+        header("Location: ../forms/formCreateCliente.php?error=Ese nombre de usuario ya esta en uso");
         exit;
     }
 }
@@ -56,7 +56,7 @@ $_SESSION['clientes'][$nuevoId] = [
     'vehiculosAlquilados' => [],
 ];
 
-header("Location: mainAdmin.php");
+header("Location: ../mainAdmin.php");
 exit;
 
 

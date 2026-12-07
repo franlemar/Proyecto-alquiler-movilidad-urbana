@@ -2,13 +2,13 @@
 session_start();
 
 if (!isset($_SESSION['user'])) {
-    header("Location: index.php?error=Acceso denegado. Inicia sesion primero");
+    header("Location: ../index.php?error=Acceso denegado. Inicia sesion primero");
     exit;
 }
 
 $esAdmin = ($_SESSION['rol'] === 'admin');
 if (!$esAdmin && !isset($_SESSION['cliente'])) {
-    header("Location: main.php");
+    header("Location: ../main.php");
     exit;
 }
 
@@ -16,7 +16,7 @@ if ($esAdmin) {
     $id = (int)($_GET['id'] ?? 0);
 
     if (!isset($_SESSION['clientes'][$id])) {
-        header("Location: mainAdmin.php");
+        header("Location: ../mainAdmin.php");
         exit;
     }
 
@@ -27,7 +27,7 @@ if (!$esAdmin && ($_SESSION['rol']) === 'cliente') {
     $clienteModificar = $_SESSION['cliente'];
 }
 
-$urlAtras = $esAdmin ? 'mainAdmin.php' : 'mainCliente.php';
+$urlAtras = $esAdmin ? '../mainAdmin.php' : '../mainCliente.php';
 ?>
 
 <!doctype html>
@@ -40,7 +40,7 @@ $urlAtras = $esAdmin ? 'mainAdmin.php' : 'mainCliente.php';
     <title>Modificar cliente</title>
 </head>
 <body>
-<form action="updateCliente.php" method="post">
+<form action="../accions/updateCliente.php" method="post">
     <h1>Formulario para modificar datos de cliente</h1>
     <p><?= $_GET['error'] ?? '' ?></p>
 

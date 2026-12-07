@@ -24,7 +24,7 @@ if ($_SESSION['rol'] !== 'admin') {
 </head>
 <body>
     <h1>Bienvenido <?= $_SESSION['user'] ?></h1>
-    <p><a href="formCreateCliente.php">Añadir un nuevo cliente</a></p>
+    <p><a href="forms/formCreateCliente.php">Añadir un nuevo cliente</a></p>
     <p><a href="logout.php">Cerrar sesión</a></p>
 
     <h2>Listado de clientes</h2>
@@ -37,8 +37,8 @@ if ($_SESSION['rol'] !== 'admin') {
                     " || Num. vehículos alquilados: " . $cliente['numVehiculosAlquilados'] .
                     "</li>";
 
-            echo "--> <a href='formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
-            echo " --> <a class='eliminarCliente' href='removeCliente.php?id=" . $cliente['id'] . "'>Eliminar cliente</a>";
+            echo "--> <a href='forms/formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
+            echo " --> <a class='eliminarCliente' href='accions/removeCliente.php?id=" . $cliente['id'] . "'>Eliminar cliente</a>";
             echo "<hr/>";
         }
         ?>

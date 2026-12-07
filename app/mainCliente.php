@@ -48,7 +48,7 @@ $alquileres = $cliente->getAlquileres();
 <body>
 <h1>Bienvenido <?= $cliente->getNombre() ?></h1>
 <p><a href="logout.php">Cerrar sesión</a></p>
-<p><a href="formUpdateCliente.php">Modificar mis datos</a></p>
+<p><a href="forms/formUpdateCliente.php">Modificar mis datos</a></p>
 
 
 <h2>Mis vehículos alquilados</h2>

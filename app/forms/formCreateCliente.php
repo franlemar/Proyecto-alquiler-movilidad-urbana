@@ -2,12 +2,12 @@
 session_start();
 
 if (!isset($_SESSION['user'])) {
-    header("Location: index.php?error=Acceso denegado. Inicia sesion primero");
+    header("Location: ../index.php?error=Acceso denegado. Inicia sesion primero");
     exit;
 }
 
 if ($_SESSION['rol'] !== 'admin') {
-    header("Location: main.php");
+    header("Location: ../main.php");
     exit;
 }
 
@@ -23,7 +23,7 @@ if ($_SESSION['rol'] !== 'admin') {
     <title>Nuevo cliente</title>
 </head>
 <body>
-<form action="createCliente.php" method="post">
+<form action="../accions/createCliente.php" method="post">
     <h1>Formulario de nuevo cliente</h1>
     <p><?= $_GET['error'] ?? '' ?></p>
 
@@ -43,7 +43,7 @@ if ($_SESSION['rol'] !== 'admin') {
 
 </form>
 
-<p><a href="mainAdmin.php">Volver atrás</a></p>
+<p><a href="../mainAdmin.php">Volver atrás</a></p>
 
 </body>
 </html>
