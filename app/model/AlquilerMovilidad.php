@@ -3,9 +3,14 @@
 namespace Dwes\AlquilerMovilidad\Model;
 
 use Dwes\AlquilerMovilidad\Model\Exceptions\AlquilerMovilidadException;
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+use Monolog\Logger;
 
 class AlquilerMovilidad
 {
+
+    private Logger $log;
 
     public function __construct(
         private string $direccion,
@@ -20,6 +25,8 @@ class AlquilerMovilidad
         private int    $numTotalAlquileres = 0
     )
     {
+        $this->log = new Logger('MovilidadLogger');
+        $this->log->pushHandler(new StreamHandler(__DIR__ . '/../../logs/movilidad.log', Level::Debug));
     }
 
     public function getNumVehiculosAlquilados(): int
@@ -36,7 +43,11 @@ class AlquilerMovilidad
     function incluirVehiculo(Vehiculo $v): void
     {
         $this->vehiculos[] = $v;
-        echo "<br>" . $v->titulo . " añadido correctamente";
+        $this->log->info('Vehículo añadido correctamente', [
+            'numero' => $v->getNumero(),
+            'titulo' => $v->titulo,
+            'precio' => $v->getPrecio()
+        ]);
     }
 
 //    private
@@ -50,7 +61,8 @@ class AlquilerMovilidad
 //        return null;
 //    }
 
-    private function buscaCliente(int $numCli): ?Cliente{
+    private function buscaCliente(int $numCli): ?Cliente
+    {
         return array_find($this->clientes, fn($c) => $c->getNumero() === $numCli);
     }
 
@@ -65,7 +77,8 @@ class AlquilerMovilidad
 //        return null;
 //    }
 
-    private function buscaVehiculo(int $numVehiculo): ?Vehiculo{
+    private function buscaVehiculo(int $numVehiculo): ?Vehiculo
+    {
         return array_find($this->vehiculos, fn($v) => $v->getNumero() === $numVehiculo);
     }
 
@@ -111,7 +124,8 @@ class AlquilerMovilidad
     public
     function listarVehiculos(): void
     {
-        echo "<p><strong>--- LISTA DE VEHÍCULOS ---</strong></p>";
+        $this->log->info('Listando vehículos', ['totalVehículos' => count($this->vehiculos)]);
+//        echo "<p><strong>--- LISTA DE VEHÍCULOS ---</strong></p>";
         foreach ($this->vehiculos as $vehiculo) {
             $vehiculo->muestraResumen();
             echo "<br>";
@@ -129,13 +143,19 @@ class AlquilerMovilidad
         $nuevoCliente = new Cliente($nombre, $this->indiceCliente, $user, $password, $maxAlquilerConcurrente);
 
         $this->clientes[] = $nuevoCliente;
-        echo "<br>Cliente " . $nombre . " añadido correctamente.";
+        $this->log->info('Cliente añadido correctamente', [
+            'numero' => $this->indiceCliente,
+            'nombre' => $nombre,
+            'user' => $user,
+            'maxAlquilerConcurrente' => $maxAlquilerConcurrente
+        ]);
     }
 
     public
     function listarClientes(): void
     {
-        echo "<p><strong>--- LISTA DE CLIENTES ---</strong></p>";
+        $this->log->info('Listando clientes', ['totalClientes' => count($this->clientes)]);
+//        echo "<p><strong>--- LISTA DE CLIENTES ---</strong></p>";
         foreach ($this->clientes as $cliente) {
             $cliente->muestraResumen();
             echo "<br>";
@@ -152,14 +172,14 @@ class AlquilerMovilidad
         //Busco el cliente
         $clienteEncontrado = $this->buscaCliente($numCliente);
         if ($clienteEncontrado === null) {
-            echo "<br>No se puede alquilar: el cliente con número " . $numCliente . " no existe.";
+            $this->log->warning("No se puede alquilar: el cliente no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
             return $this;
         }
 
         //Busco el vehículo
         $vehiculoEncontrado = $this->buscaVehiculo($numVehiculo);
         if ($vehiculoEncontrado === null) {
-            echo "<br>No se puede alquilar: el vehículo con número" . $numVehiculo . " no existe.";
+            $this->log->warning("No se puede alquilar: el vehículo no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
             return $this;
         }
 
@@ -168,7 +188,11 @@ class AlquilerMovilidad
             $this->numVehiculosAlquilados++;
             $this->numTotalAlquileres++;
         } catch (AlquilerMovilidadException $e) {
-            echo "<br>No se ha podido realizar el alquiler: " . $e->getMessage();
+            $this->log->warning("No se ha podido realizar el alquiler", [
+                'numCliente' => $numCliente,
+                'numVehiculo' => $numVehiculo,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         return $this;
@@ -179,14 +203,14 @@ class AlquilerMovilidad
         //Busco el cliente
         $clienteEncontrado = $this->buscaCliente($numCliente);
         if ($clienteEncontrado === null) {
-            echo "<br>No se puede devolver: el cliente con número " . $numCliente . " no existe.";
+            $this->log->warning("No se puede devolver: el cliente no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
             return $this;
         }
 
         //Busco el vehículo
         $vehiculoEncontrado = $this->buscaVehiculo($numVehiculo);
         if ($vehiculoEncontrado === null) {
-            echo "<br>No se puede devolver: el vehículo con número" . $numVehiculo . "no existe.";
+            $this->log->warning("No se puede devolver: el vehículo no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
             return $this;
         }
 
@@ -194,7 +218,11 @@ class AlquilerMovilidad
             $clienteEncontrado->devolver($numVehiculo);
             $this->numVehiculosAlquilados--;
         } catch (AlquilerMovilidadException $e) {
-            echo "<br>No se ha podido realizar la devolucion: " . $e->getMessage();
+            $this->log->warning("No se ha podido realizar la devolución", [
+                'numCliente' => $numCliente,
+                'numVehiculo' => $numVehiculo,
+                'error' => $e->getMessage(),
+            ]);
         }
         return $this;
     }
@@ -205,7 +233,7 @@ class AlquilerMovilidad
         //Busco el cliente
         $clienteEncontrado = $this->buscaCliente($numCliente);
         if ($clienteEncontrado === null) {
-            echo "<br>No se puede alquilar: el cliente con número " . $numCliente . " no existe.";
+            $this->log->warning("No se puede alquilar: el cliente no existe", ['numCliente' => $numCliente, 'vehiculos' => $numerosVehiculos]);
             return $this;
         }
 
@@ -216,17 +244,17 @@ class AlquilerMovilidad
             $vehiculo = $this->buscaVehiculo($numVehiculo);
 
             if ($vehiculo === null) {
-                echo "<br>No se puede alquilar: el vehículo con número" . $numVehiculo . "no existe.";
+                $this->log->warning("No se puede alquilar: el vehículo no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 
             if ($vehiculo->alquilado) {
-                echo "<br>No se puede alquilar: el vehículo con número" . $numVehiculo . "ya está alquilado.";
+                $this->log->warning("No se puede alquilar: el vehículo ya está alquilado", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 
             if (in_array($vehiculo, $vehiculosDisponiblesAlquiler, true)) {
-                echo "<br>No se puede alquilar: el vehículo con número " . $numVehiculo . " está repetido en la solicitud.";
+                $this->log->warning("No se puede alquilar: vehículo repetido en la solicitud", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 
@@ -245,7 +273,7 @@ class AlquilerMovilidad
         //Busco el cliente
         $clienteEncontrado = $this->buscaCliente($numCliente);
         if ($clienteEncontrado === null) {
-            echo "<br>No se puede devolver: el cliente con número " . $numCliente . " no existe.";
+            $this->log->warning("No se puede devolver: el cliente no existe", ['numCliente' => $numCliente, 'vehiculos' => $numerosVehiculos]);
             return $this;
         }
 
@@ -256,17 +284,17 @@ class AlquilerMovilidad
             $vehiculo = $this->buscaVehiculo($numVehiculo);
 
             if ($vehiculo === null) {
-                echo "<br>No se puede devolver: el vehículo con número" . $numVehiculo . "no existe.";
+                $this->log->warning("No se puede devolver: el vehículo no existe", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 
-            if(!$clienteEncontrado->tieneAlquilado($vehiculo)){
-                echo "<br>No se puede devolver: el cliente " . $clienteEncontrado->getNumero() . " no tiene alquilado el vehículo con número " . $numVehiculo;
+            if (!$clienteEncontrado->tieneAlquilado($vehiculo)) {
+                $this->log->warning("No se puede devolver: el cliente no tiene alquilado este vehículo", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 
             if (in_array($vehiculo, $vehiculosDevolver, true)) {
-                echo "<br>No se puede devolver: el vehículo con número " . $numVehiculo . " está repetido en la solicitud.";
+                $this->log->warning("No se puede devolver: vehículo repetido en la solicitud", ['numCliente' => $numCliente, 'numVehiculo' => $numVehiculo]);
                 return $this;
             }
 

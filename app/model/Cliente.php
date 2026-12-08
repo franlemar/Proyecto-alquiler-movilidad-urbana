@@ -6,8 +6,13 @@ use Dwes\AlquilerMovilidad\Model\Exceptions\AlquilerMovilidadException;
 use Dwes\AlquilerMovilidad\Model\Exceptions\CupoSuperadoException;
 use Dwes\AlquilerMovilidad\Model\Exceptions\VehiculoYaAlquiladoException;
 
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+use Monolog\Logger;
+
 class Cliente
 {
+    private Logger $log;
 
     public function __construct(
         private string $nombre,
@@ -19,6 +24,8 @@ class Cliente
         private array  $vehiculosAlquilados = []
     )
     {
+        $this->log = new Logger('MovilidadLogger');
+        $this->log->pushHandler(new StreamHandler(__DIR__ . '/../../logs/movilidad.log', Level::Debug));
     }
 
     public function getNombre(): string
@@ -81,17 +88,20 @@ class Cliente
     public function alquilar(Vehiculo $v): self
     {
         if ($v->alquilado) {
+            $this->log->warning("El cliente " . $this->nombre . " ya tiene este vehículo alquilado");
             throw new VehiculoYaAlquiladoException("El cliente " . $this->nombre . " ya tiene este vehículo alquilado");
         }
 
         if (count($this->vehiculosAlquilados) >= $this->maxAlquilerConcurrente) {
+            $this->log->warning("El cliente " . $this->nombre . " ha superado el máx. de vehículos alquilados permitidos");
             throw new CupoSuperadoException("El cliente " . $this->nombre . " ha superado el máximo de vehículos alquilados permitidos");
         }
 
         $v->alquilado = true;
         $this->vehiculosAlquilados[] = $v;
         $this->numVehiculosAlquilados++;
-        echo "<br>Se ha realizado el alquiler del vehículo correctamente. Se almacenará dicho alquiler en el historial del cliente: " . $this->nombre;
+        $this->log->info("Se ha realizado el alquiler del vehículo correctamente. Se almacenará dicho alquiler en el historial del cliente: " . $this->nombre);
+
         return $this;
     }
 
@@ -104,17 +114,18 @@ class Cliente
                 array_splice($this->vehiculosAlquilados, $indice, 1);
                 $this->numVehiculosAlquilados--;
 
-                echo "<br>El vehículo con número " . $numVehiculo . " se ha devuelto correctamente";
+                $this->log->info("El vehículo con número " . $numVehiculo . " se ha devuelto correctamente");
                 return $this;
             }
         }
+        $this->log->warning("No se ha podido devolver el vehículo con número " . $numVehiculo);
         throw new AlquilerMovilidadException("No se ha podido devolver el vehículo con número " . $numVehiculo);
     }
 
     public function listaAlquileres(): void
     {
-        echo "<br>Este cliente tiene actualemnte " . count($this->vehiculosAlquilados) . " vehículos alquilados";
-        echo "<br>A continuación, se muestra un resumen de cada vehículo alquilado:<br>";
+        $this->log->info("Este cliente tiene actualmente " . count($this->vehiculosAlquilados) . " vehículos alquilados");
+        $this->log->info("A continuación, se muestra un resumen de cada vehículo alquilado");
 
         foreach ($this->vehiculosAlquilados as $vehiculo) {
             $vehiculo->muestraResumen();
