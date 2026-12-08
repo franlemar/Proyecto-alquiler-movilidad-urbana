@@ -3,14 +3,13 @@
 namespace Dwes\AlquilerMovilidad\Model;
 
 use Dwes\AlquilerMovilidad\Model\Exceptions\AlquilerMovilidadException;
-use Monolog\Handler\StreamHandler;
-use Monolog\Level;
-use Monolog\Logger;
+use Dwes\AlquilerMovilidad\Util\LogFactory;
+use Psr\Log\LoggerInterface;
 
 class AlquilerMovilidad
 {
 
-    private Logger $log;
+    private LoggerInterface $log;
 
     public function __construct(
         private string $direccion,
@@ -25,8 +24,7 @@ class AlquilerMovilidad
         private int    $numTotalAlquileres = 0
     )
     {
-        $this->log = new Logger('MovilidadLogger');
-        $this->log->pushHandler(new StreamHandler(__DIR__ . '/../../logs/movilidad.log', Level::Debug));
+        $this->log = LogFactory::getLogger();
     }
 
     public function getNumVehiculosAlquilados(): int

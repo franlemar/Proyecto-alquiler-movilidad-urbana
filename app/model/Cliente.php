@@ -6,13 +6,12 @@ use Dwes\AlquilerMovilidad\Model\Exceptions\AlquilerMovilidadException;
 use Dwes\AlquilerMovilidad\Model\Exceptions\CupoSuperadoException;
 use Dwes\AlquilerMovilidad\Model\Exceptions\VehiculoYaAlquiladoException;
 
-use Monolog\Handler\StreamHandler;
-use Monolog\Level;
-use Monolog\Logger;
+use Dwes\AlquilerMovilidad\Util\LogFactory;
+use Psr\Log\LoggerInterface;
 
 class Cliente
 {
-    private Logger $log;
+    private LoggerInterface $log;
 
     public function __construct(
         private string $nombre,
@@ -24,8 +23,7 @@ class Cliente
         private array  $vehiculosAlquilados = []
     )
     {
-        $this->log = new Logger('MovilidadLogger');
-        $this->log->pushHandler(new StreamHandler(__DIR__ . '/../../logs/movilidad.log', Level::Debug));
+        $this->log = LogFactory::getLogger();
     }
 
     public function getNombre(): string
