@@ -1,27 +1,7 @@
 <?php
-
+require_once __DIR__ . '/../vendor/autoload.php';
 include_once "accounts.php";
-
-$clientes = [
-    1 => [
-        'nombre' => 'Amancio Ortega',
-        'id' => 1,
-        'user' => 'aortega',
-        'password' => 'aortega',
-        'maxAlquilerConcurrente' => 3,
-        'numVehiculosAlquilados' => 2,
-        'vehiculosAlquilados' => [2, 3],
-    ],
-    2 => [
-        'nombre' => 'Pablo Picasso',
-        'id' => 2,
-        'user' => 'ppicasso',
-        'password' => 'ppicasso',
-        'maxAlquilerConcurrente' => 2,
-        'numVehiculosAlquilados' => 0,
-        'vehiculosAlquilados' => [],
-    ],
-];
+use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
 
 $vehiculos = [
     1 => [
@@ -88,7 +68,7 @@ if (!isset($_POST['enviar'])) {
     exit;
 }
 
-$user = $_POST['user'] ?? '';
+$user = trim($_POST['user'] ?? '');
 $password = $_POST['password'] ?? '';
 
 //si hay algún dato vacío...
@@ -104,7 +84,6 @@ if (validaCuenta($users, $user, $password)) {
     $_SESSION['rol'] = $users[$user]['rol'];
 
     if ($_SESSION['rol'] === 'admin') {
-        $_SESSION['clientes'] = $clientes;
         $_SESSION['vehiculos'] = $vehiculos;
         header("Location: mainAdmin.php");
         exit;
@@ -114,17 +93,23 @@ if (validaCuenta($users, $user, $password)) {
     exit;
 }
 
-//si el cliente es nulo...
-$cliente = buscaCliente($clientes, $user, $password);
-if ($cliente !== null) {
-    session_start();
-    $_SESSION['user'] = $cliente['user'];
-    $_SESSION['rol'] = 'cliente';
-    $_SESSION['cliente'] = $cliente;
-    $_SESSION['vehiculos'] = $vehiculos;
-    $_SESSION['clientes'] = $clientes;
+//si no es cuenta fija, buscamos el cliente en la BDD
+try {
+    $clienteDAO = new ClienteDataAccess();
+    $cliente = $clienteDAO->getClientePorUser($user);
 
-    header("Location: mainCliente.php");
+    if ($cliente !== null && password_verify($password, $cliente->getPassword())) {
+        session_start();
+        $_SESSION['user'] = $cliente->getUser();
+        $_SESSION['rol'] = 'cliente';
+        $_SESSION['cliente_id'] = $cliente->getNumero();
+        $_SESSION['vehiculos'] = $vehiculos;
+
+        header("Location: mainCliente.php");
+        exit;
+    }
+} catch (PDOException $e) {
+    header("Location: index.php?error=ERROR: No se ha podido conectar con la base de datos");
     exit;
 }
 

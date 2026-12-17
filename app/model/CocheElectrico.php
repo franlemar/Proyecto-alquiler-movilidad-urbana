@@ -18,6 +18,38 @@ class CocheElectrico extends Vehiculo
         parent::__construct($titulo, $numero, $precio);
     }
 
+    public function getMarcaModelo(): string
+    {
+        return $this->marcaModelo;
+    }
+
+    public function setMarcaModelo(string $marcaModelo): void
+    {
+        $this->marcaModelo = $marcaModelo;
+    }
+
+    public function getPlazasMin(): int
+    {
+        return $this->plazasMin;
+    }
+
+    public function setPlazasMin(int $plazasMin): void
+    {
+        $this->plazasMin = $plazasMin;
+    }
+
+    public function getPlazasMax(): int
+    {
+        return $this->plazasMax;
+    }
+
+    public function setPlazasMax(int $plazasMax): void
+    {
+        $this->plazasMax = $plazasMax;
+    }
+
+
+
     public function muestraInfoPlazas(): void
     {
         switch (true) {

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../vendor/autoload.php';
+use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
+
 session_start();
 
 if (!isset($_SESSION['user'])) {
@@ -11,6 +14,15 @@ if ($_SESSION['rol'] !== 'admin') {
     exit;
 }
 
+$clientes = [];
+$error = '';
+
+try {
+    $clienteDAO = new ClienteDataAccess();
+    $clientes = $clienteDAO->getAllClientes();
+} catch (PDOException $e) {
+    $error = 'Error al cargar los clientes desde la base de datos.';
+}
 ?>
 
 <!doctype html>
@@ -23,10 +35,14 @@ if ($_SESSION['rol'] !== 'admin') {
     <title>Main admin</title>
 </head>
 <body>
-    <h1>Bienvenido <?= $_SESSION['user'] ?></h1>
+    <h1>Bienvenido <?= htmlspecialchars($_SESSION['user']) ?></h1>
 
     <?php if (!empty($_GET['mensaje'])): ?>
         <p><strong><?= htmlspecialchars($_GET['mensaje']) ?></strong></p>
+    <?php endif; ?>
+
+    <?php if (!empty($error)): ?>
+        <p><strong><?= htmlspecialchars($error) ?></strong></p>
     <?php endif; ?>
 
     <p><a href="forms/formCreateCliente.php">Añadir un nuevo cliente</a></p>
@@ -35,15 +51,15 @@ if ($_SESSION['rol'] !== 'admin') {
     <h2>Listado de clientes</h2>
     <ul>
         <?php
-        foreach ($_SESSION['clientes'] as $cliente){
-            echo "<li>ID: " . $cliente['id'] .
-                    " || Nombre: " . $cliente['nombre'] .
-                    " -- usuario: " . $cliente['user'] .
-                    " || Num. vehículos alquilados: " . $cliente['numVehiculosAlquilados'] .
+        foreach ($clientes as $cliente) {
+            echo "<li>ID: " . $cliente->getNumero() .
+                    " || Nombre: " . htmlspecialchars($cliente->getNombre()) .
+                    " -- usuario: " . htmlspecialchars($cliente->getUser()) .
+                    " || Num. vehículos alquilados: " . $cliente->getNumVehiculosAlquilados() .
                     "</li>";
 
-            echo "--> <a href='forms/formUpdateCliente.php?id=" . $cliente['id'] . "'>Modificar cliente</a>";
-            echo " --> <a class='eliminarCliente' href='accions/removeCliente.php?id=" . $cliente['id'] . "'>Eliminar cliente</a>";
+            echo "--> <a href='forms/formUpdateCliente.php?id=" . $cliente->getNumero() . "'>Modificar cliente</a>";
+            echo " --> <a class='eliminarCliente' href='accions/removeCliente.php?id=" . $cliente->getNumero() . "'>Eliminar cliente</a>";
             echo "<hr/>";
         }
         ?>

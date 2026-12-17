@@ -6,6 +6,7 @@ abstract class Vehiculo implements Resumible
 
     const float IVA = 0.21;
     public bool $alquilado = false;
+    private ?int $clienteId = null;
 
     public function __construct(
         public string $titulo,
@@ -18,6 +19,21 @@ abstract class Vehiculo implements Resumible
     public function getNumero(): int
     {
         return $this->numero;
+    }
+
+    public function setNumero(int $numero): void
+    {
+        $this->numero = $numero;
+    }
+
+    public function getClienteId(): ?int
+    {
+        return $this->clienteId;
+    }
+
+    public function setClienteId(?int $clienteId): void
+    {
+        $this->clienteId = $clienteId;
     }
 
     public function getPrecio(): float

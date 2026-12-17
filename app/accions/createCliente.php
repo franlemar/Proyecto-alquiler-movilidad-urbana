@@ -2,7 +2,10 @@
 session_start();
 
 require_once __DIR__ . '/../../vendor/autoload.php';
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../data/config.php';
+
+use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
+use Dwes\AlquilerMovilidad\Model\Cliente;
 
 if (!isset($_SESSION['user'])) {
     header("Location: ../index.php?error=Acceso denegado. Inicia sesion primero");
@@ -44,29 +47,28 @@ if ($user === 'admin' || $user === 'usuario') {
     exit;
 }
 
-foreach ($_SESSION['clientes'] as $cliente) {
-    if ($cliente['user'] === $user) {
+try {
+    $clienteDAO = new ClienteDataAccess();
+
+    if ($clienteDAO->getClientePorUser($user) !== null) {
         header("Location: ../forms/formCreateCliente.php?error=Ese nombre de usuario ya esta en uso");
         exit;
     }
-}
 
-if($vieneDeCorreo){
-    $nuevoId = empty($_SESSION['clientes']) ? 1 : max(array_keys($_SESSION['clientes'])) + 1;
+    if ($vieneDeCorreo) {
+        $nuevoCliente = new Cliente($nombre, 0, $user, $password, $maxAlquileresConcurrentes);
+        $clienteDAO->insertarCliente($nuevoCliente);
 
-    $_SESSION['clientes'][$nuevoId] = [
-        'nombre' => $nombre,
-        'id' => $nuevoId,
-        'user' => $user,
-        'password' => $password,
-        'maxAlquilerConcurrente' => $maxAlquileresConcurrentes,
-        'numVehiculosAlquilados' => 0,
-        'vehiculosAlquilados' => [],
-    ];
+        header("Location: ../mainAdmin.php?mensaje=" . urlencode("Cliente añadido correctamente."));
+        exit;
+    }
 
-    header("Location: ../mainAdmin.php");
+} catch (PDOException $e) {
+    header("Location: ../forms/formCreateCliente.php?error=" . urlencode("Error en la base de datos al crear el cliente."));
     exit;
 }
+
+$passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
 $protocolo = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $urlBase = $protocolo . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'];
@@ -75,7 +77,7 @@ $parametros = http_build_query([
     'validado' => 1,
     'nombre' => $nombre,
     'username' => $user,
-    'password' => $password,
+    'password' => $passwordHash,
     'maxAlquileresConcurrentes' => $maxAlquileresConcurrentes,
 ]);
 
@@ -98,6 +100,7 @@ try {
 
     header("Location: ../mainAdmin.php?mensaje=" . urlencode("Correo de confirmación enviado. Revisa tu correo para completar el alta."));
     exit;
+
 } catch (Exception $e) {
     header("Location: ../forms/formCreateCliente.php?error=" . urlencode("Error al enviar el correo: " . $e->getMessage()));
     exit;

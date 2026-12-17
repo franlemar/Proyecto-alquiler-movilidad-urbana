@@ -31,6 +31,10 @@ class Cliente
         return $this->nombre;
     }
 
+    public function setNombre(string $nombre):void{
+        $this->nombre = $nombre;
+    }
+
     public function getNumero(): int
     {
         return $this->numero;
@@ -70,6 +74,28 @@ class Cliente
     {
         return $this->vehiculosAlquilados;
     }
+
+    public function getMaxAlquilerConcurrente(): int
+    {
+        return $this->maxAlquilerConcurrente;
+    }
+
+    public function setMaxAlquilerConcurrente(int $maxAlquilerConcurrente): void
+    {
+        $this->maxAlquilerConcurrente = $maxAlquilerConcurrente;
+    }
+
+    public function getVehiculosAlquilados(): array
+    {
+        return $this->vehiculosAlquilados;
+    }
+
+    public function setVehiculosAlquilados(array $vehiculosAlquilados): void
+    {
+        $this->vehiculosAlquilados = $vehiculosAlquilados;
+    }
+
+
 
     public function tieneAlquilado(Vehiculo $v): bool
     {

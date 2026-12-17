@@ -1,6 +1,6 @@
 <?php
-include_once __DIR__ . "/../vendor/autoload.php";
-use Dwes\AlquilerMovilidad\Model\Cliente;
+require_once __DIR__ . "/../vendor/autoload.php";
+use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
 
 session_start();
 
@@ -9,28 +9,23 @@ if (!isset($_SESSION['user'])) {
     exit;
 }
 
-if (!isset($_SESSION['cliente'])) {
+if (!isset($_SESSION['cliente_id'])) {
     header("Location: main.php");
     exit;
 }
 
-$datosCliente = $_SESSION['cliente'];
-$vehiculosCliente = [];
-
-foreach ($datosCliente['vehiculosAlquilados'] as $idVehiculo) {
-    if (isset($_SESSION['vehiculos'][$idVehiculo])) {
-        $vehiculosCliente[] = $_SESSION['vehiculos'][$idVehiculo];
-    }
+try {
+    $clienteDAO = new ClienteDataAccess();
+    $cliente = $clienteDAO->getClientePorId((int) $_SESSION['cliente_id']);
+} catch (PDOException $e) {
+    header("Location: index.php?error=ERROR: No se pudieron cargar los datos del cliente");
+    exit;
 }
 
-$cliente = new Cliente(
-        $datosCliente['nombre'],
-        $datosCliente['id'],
-        $datosCliente['user'],
-        $datosCliente['password'],
-        $datosCliente['maxAlquilerConcurrente'],
-        $datosCliente['numVehiculosAlquilados'],
-        $vehiculosCliente);
+if ($cliente === null) {
+    header("Location: logout.php");
+    exit;
+}
 
 $alquileres = $cliente->getAlquileres();
 
@@ -46,7 +41,7 @@ $alquileres = $cliente->getAlquileres();
     <title>Main Cliente</title>
 </head>
 <body>
-<h1>Bienvenido <?= $cliente->getNombre() ?></h1>
+<h1>Bienvenido <?= htmlspecialchars($cliente->getNombre()) ?></h1>
 <p><a href="logout.php">Cerrar sesión</a></p>
 <p><a href="forms/formUpdateCliente.php">Modificar mis datos</a></p>
 

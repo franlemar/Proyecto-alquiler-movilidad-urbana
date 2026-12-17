@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../vendor/autoload.php';
+use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
+
 session_start();
 
 if (!isset($_SESSION['user'])) {
@@ -7,27 +10,27 @@ if (!isset($_SESSION['user'])) {
 }
 
 $esAdmin = ($_SESSION['rol'] === 'admin');
-if (!$esAdmin && !isset($_SESSION['cliente'])) {
+if (!$esAdmin && !isset($_SESSION['cliente_id'])) {
     header("Location: ../main.php");
     exit;
 }
 
-if ($esAdmin) {
-    $id = (int)($_GET['id'] ?? 0);
-
-    if (!isset($_SESSION['clientes'][$id])) {
-        header("Location: ../mainAdmin.php");
-        exit;
-    }
-
-    $clienteModificar = $_SESSION['clientes'][$id];
-}
-
-if (!$esAdmin && ($_SESSION['rol']) === 'cliente') {
-    $clienteModificar = $_SESSION['cliente'];
-}
-
 $urlAtras = $esAdmin ? '../mainAdmin.php' : '../mainCliente.php';
+$id = $esAdmin ? (int) ($_GET['id'] ?? 0) : (int) $_SESSION['cliente_id'];
+
+try {
+    $clienteDAO = new ClienteDataAccess();
+    $clienteModificar = $clienteDAO->getClientePorId($id);
+
+} catch (PDOException $e) {
+    header("Location: " . $urlAtras . "?mensaje=" . urlencode("Error al cargar el cliente desde la base de datos."));
+    exit;
+}
+
+if ($clienteModificar === null) {
+    header("Location: " . $urlAtras);
+    exit;
+}
 ?>
 
 <!doctype html>
@@ -42,24 +45,24 @@ $urlAtras = $esAdmin ? '../mainAdmin.php' : '../mainCliente.php';
 <body>
 <form action="../accions/updateCliente.php" method="post">
     <h1>Formulario para modificar datos de cliente</h1>
-    <p><?= $_GET['error'] ?? '' ?></p>
+    <p><?= htmlspecialchars($_GET['error'] ?? '') ?></p>
 
     <label for="nombre">Nombre:</label>
-    <p><input type="text" name="nombre" id="nombre" value="<?= $clienteModificar['nombre'] ?>" required/></p>
+    <p><input type="text" name="nombre" id="nombre" value="<?= htmlspecialchars($clienteModificar->getNombre()) ?>" required/></p>
 
     <label for="username">Usuario:</label>
-    <p><input type="text" name="username" id="username" value="<?= $clienteModificar['user'] ?>" required/></p>
+    <p><input type="text" name="username" id="username" value="<?= htmlspecialchars($clienteModificar->getUser()) ?>" required/></p>
 
     <label for="password">Contraseña:</label>
-    <p><input type="password" name="password" id="password" value="<?= $clienteModificar['password'] ?>" required/></p>
+    <p><input type="password" name="password" id="password" placeholder="Si lo dejas vacio se mantiene la actual"/></p>
 
     <?php
     if ($esAdmin) {
-        echo "<input type='hidden' name='id' value='" . $clienteModificar['id'] . "'>";
+        echo "<input type='hidden' name='id' value='" . $clienteModificar->getNumero() . "'>";
 
         echo "<label for='maxAlquileresConcurrentes'>Nº máx de alquileres a la vez (mín: 1 - max: 3):</label>";
         echo "<p><input type='number' name='maxAlquileresConcurrentes' id='maxAlquileresConcurrentes' " .
-                "value='" . $clienteModificar['maxAlquilerConcurrente'] . "' min='1' max='3' /></p>";
+                "value='" . $clienteModificar->getMaxAlquilerConcurrente() . "' min='1' max='3' /></p>";
     }
     ?>
 
