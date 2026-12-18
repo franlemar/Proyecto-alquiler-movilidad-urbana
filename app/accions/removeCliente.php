@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
+use Dwes\AlquilerMovilidad\Data\VehiculoDataAccess;
 
 session_start();
 
@@ -19,8 +20,12 @@ $id = (int) ($_GET['id'] ?? 0);
 
 if ($id > 0) {
     try {
+        $vehiculoDAO = new VehiculoDataAccess();
         $clienteDAO = new ClienteDataAccess();
+
+        $vehiculoDAO->liberarVehiculosDeCliente($id);
         $clienteDAO->deleteCliente($id);
+
         header("Location: ../mainAdmin.php?mensaje=" . urlencode("Cliente eliminado correctamente."));
         exit;
     } catch (PDOException $e) {

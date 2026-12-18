@@ -15,7 +15,7 @@ class ClienteDataAccess
     {
     }
 
-    private function crearClienteDesdeFila(array $fila): Cliente
+    private function crearClienteDesdeConsulta(array $fila): Cliente
     {
         return new Cliente(
             $fila['nombre'],
@@ -34,7 +34,7 @@ class ClienteDataAccess
 
         $clientes = [];
         foreach ($resultado as $cliente) {
-            $clientes[] = $this->crearClienteDesdeFila($cliente);
+            $clientes[] = $this->crearClienteDesdeConsulta($cliente);
         }
 
         return $clientes;
@@ -49,7 +49,7 @@ class ClienteDataAccess
             return null;
         }
 
-        return $this->crearClienteDesdeFila($resultado[0]);
+        return $this->crearClienteDesdeConsulta($resultado[0]);
     }
 
     public function getClientePorUser(string $user): ?Cliente
@@ -61,7 +61,7 @@ class ClienteDataAccess
             return null;
         }
 
-        return $this->crearClienteDesdeFila($resultado[0]);
+        return $this->crearClienteDesdeConsulta($resultado[0]);
     }
 
     public function insertarCliente(Cliente $cliente): bool
@@ -78,7 +78,7 @@ class ClienteDataAccess
         ]);
 
         if ($filasAfectadas > 0) {
-            $cliente->setNumero($this->db->getLastInsertId());
+            $cliente->setNumero($this->db->getUltimoIdInsertado());
             return true;
         }
 

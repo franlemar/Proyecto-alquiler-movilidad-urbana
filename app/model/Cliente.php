@@ -50,6 +50,11 @@ class Cliente
         return $this->numVehiculosAlquilados;
     }
 
+    public function setNumVehiculosAlquilados(int $numVehiculosAlquilados): void
+    {
+        $this->numVehiculosAlquilados = $numVehiculosAlquilados;
+    }
+
     public function getUser(): string
     {
         return $this->user;

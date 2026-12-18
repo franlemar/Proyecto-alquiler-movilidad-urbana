@@ -38,7 +38,7 @@ class Database{
         unset($this->connection);
     }
 
-    public function getLastInsertId(): int
+    public function getUltimoIdInsertado(): int
     {
         return (int) $this->connection->lastInsertId();
     }

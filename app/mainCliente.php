@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . "/../vendor/autoload.php";
 use Dwes\AlquilerMovilidad\Data\ClienteDataAccess;
+use Dwes\AlquilerMovilidad\Data\VehiculoDataAccess;
+use Dwes\AlquilerMovilidad\Util\VehiculoHelper;
 
 session_start();
 
@@ -16,18 +18,23 @@ if (!isset($_SESSION['cliente_id'])) {
 
 try {
     $clienteDAO = new ClienteDataAccess();
+    $vehiculoDAO = new VehiculoDataAccess();
+
     $cliente = $clienteDAO->getClientePorId((int) $_SESSION['cliente_id']);
+    if ($cliente === null) {
+        header("Location: logout.php");
+        exit;
+    }
+
+    $alquileres = $vehiculoDAO->getVehiculosPorCliente($cliente->getNumero());
+    $disponibles = $vehiculoDAO->getVehiculosDisponibles();
+
 } catch (PDOException $e) {
     header("Location: index.php?error=ERROR: No se pudieron cargar los datos del cliente");
     exit;
 }
 
-if ($cliente === null) {
-    header("Location: logout.php");
-    exit;
-}
-
-$alquileres = $cliente->getAlquileres();
+$cupoLleno = count($alquileres) >= $cliente->getMaxAlquilerConcurrente();
 
 ?>
 
@@ -42,6 +49,18 @@ $alquileres = $cliente->getAlquileres();
 </head>
 <body>
 <h1>Bienvenido <?= htmlspecialchars($cliente->getNombre()) ?></h1>
+
+<?php
+if (!empty($_GET['mensaje'])) {
+    echo "<p><strong>" . htmlspecialchars($_GET['mensaje']) . "</strong></p>";
+}
+
+if (!empty($_GET['error'])) {
+    echo "<p><strong>" . htmlspecialchars($_GET['error']) . "</strong></p>";
+}
+?>
+
+<p>Alquileres actuales: <strong><?= count($alquileres) ?> / <?= $cliente->getMaxAlquilerConcurrente() ?></strong></p>
 <p><a href="logout.php">Cerrar sesión</a></p>
 <p><a href="forms/formUpdateCliente.php">Modificar mis datos</a></p>
 
@@ -50,18 +69,53 @@ $alquileres = $cliente->getAlquileres();
 <?php
 if (empty($alquileres)) {
     echo "<p>No tienes ningún vehículo alquilado actualmente</p>";
-
 } else {
     echo "<ul>";
+
     foreach ($alquileres as $vehiculo) {
-        echo "<li>Vehículo: " . $vehiculo['titulo'] .
-                " || Categoría: " . $vehiculo['categoria'] .
-                " || Precio: " . $vehiculo['precio'] . " €</li>";
+        $info = VehiculoHelper::obtenerInfo($vehiculo);
+
+        echo "<li>Vehículo: " . htmlspecialchars($vehiculo->titulo) .
+                " || Categoría: " . $info['categoria'] .
+                " || Detalles: " . htmlspecialchars($info['detalle']) .
+                " || Precio: " . $vehiculo->getPrecio() . " €</li>";
+        echo "--> <a href='accions/devolverVehiculo.php?id=" . $vehiculo->getNumero() . "'>Devolver vehículo</a>";
         echo "<hr/>";
     }
     echo "</ul>";
 }
+?>
 
+<h2>Vehículos disponibles para alquilar</h2>
+
+<?php
+if ($cupoLleno) {
+    echo "<p><em>Has alcanzado tu cupo máximo de alquileres. Devuelve algún vehículo para poder alquilar otro.</em></p>";
+}
+
+if (empty($disponibles)) {
+    echo "<p>No hay vehículos disponibles en este momento</p>";
+
+} else {
+    echo "<ul>";
+
+    foreach ($disponibles as $vehiculo) {
+        $info = VehiculoHelper::obtenerInfo($vehiculo);
+
+        echo "<li>Vehículo: " . htmlspecialchars($vehiculo->titulo) .
+                " || Categoría: " . $info['categoria'] .
+                " || Detalles: " . htmlspecialchars($info['detalle']) .
+                " || Precio: " . $vehiculo->getPrecio() . " €</li>";
+
+        if (!$cupoLleno) {
+            echo "--> <a href='accions/alquilarVehiculo.php?id=" . $vehiculo->getNumero() . "'>Alquilar vehículo</a>";
+        }
+
+        echo "<hr/>";
+    }
+
+    echo "</ul>";
+}
 ?>
 
 
